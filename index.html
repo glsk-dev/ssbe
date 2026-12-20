@@ -1,0 +1,2558 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>SSBE - glsk976</title>
+    <style>
+      :root {
+        --pr: #c62828;
+        --onpr: #fff;
+        --sec: #00695c;
+        --bg: #fafafa;
+        --sf: #fff;
+        --tx: rgba(0, 0, 0, .87);
+        --t2: rgba(0, 0, 0, .6);
+        --dv: rgba(0, 0, 0, .12);
+        --fl: rgba(0, 0, 0, .06);
+        --st: #eceff1;
+        --tr: rgba(0, 105, 92, .5);
+        --er: #b00020;
+        --wr: #8a5a00;
+        --sh: 0 2px 1px -1px rgba(0, 0, 0, .2), 0 1px 1px rgba(0, 0, 0, .14), 0 1px 3px rgba(0, 0, 0, .12)
+      }
+
+      @media(prefers-color-scheme:dark) {
+        :root {
+          --pr: #ef9a9a;
+          --onpr: #000;
+          --sec: #4db6ac;
+          --bg: #121212;
+          --sf: #1e1e1e;
+          --tx: rgba(255, 255, 255, .87);
+          --t2: rgba(255, 255, 255, .6);
+          --dv: rgba(255, 255, 255, .12);
+          --fl: rgba(255, 255, 255, .08);
+          --st: #2a2a2a;
+          --tr: rgba(77, 182, 172, .5);
+          --er: #cf6679;
+          --wr: #ffcc80
+        }
+      }
+
+      * {
+        box-sizing: border-box
+      }
+
+      html,
+      body {
+        margin: 0;
+        height: 100%
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--tx);
+        font: 400 14px/20px Roboto, "Helvetica Neue", Arial, sans-serif;
+        display: flex;
+        flex-direction: column
+      }
+
+      .bar {
+        flex: none;
+        height: 56px;
+        background: var(--pr);
+        color: var(--onpr);
+        display: flex;
+        align-items: center;
+        padding: 0 12px 0 16px;
+        gap: 4px;
+        box-shadow: 0 2px 4px -1px rgba(0, 0, 0, .2), 0 4px 5px rgba(0, 0, 0, .14), 0 1px 10px rgba(0, 0, 0, .12);
+        z-index: 3
+      }
+
+      .bar h1 {
+        margin: 0;
+        font: 500 20px/28px Roboto, Arial, sans-serif;
+        letter-spacing: .15px
+      }
+
+      .bar small {
+        opacity: .8;
+        margin-left: 12px
+      }
+
+      .sp {
+        flex: 1
+      }
+
+      .dash {
+        --c1: 300px;
+        --c2: 1.1fr;
+        --r1: 1fr;
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        gap: 0;
+        padding: 12px;
+        grid-template-columns: var(--c1) 8px minmax(0, var(--c2)) 8px minmax(0, 1fr);
+        grid-template-rows: minmax(0, var(--r1)) 8px minmax(0, 1fr) auto;
+        grid-template-areas: "tools g1 prev g2 live" "tools g1 prev g2 g3" "tools g1 prev g2 panel" "link link link link link"
+      }
+
+      body:not(.adv) .dash {
+        grid-template-areas: "tools g1 prev g2 live" "tools g1 prev g2 live" "tools g1 prev g2 live" "link link link link link"
+      }
+
+      body:not(.adv) .panel,
+      body:not(.adv) .g3,
+      body:not(.adv) .adv-only {
+        display: none !important
+      }
+
+      .gt {
+        position: relative;
+        touch-action: none
+      }
+
+      .gt::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 4px;
+        transition: background .15s
+      }
+
+      .gt:hover::after,
+      .gt.on::after {
+        background: var(--sec);
+        opacity: .55
+      }
+
+      .g1 {
+        grid-area: g1;
+        cursor: col-resize
+      }
+
+      .g2 {
+        grid-area: g2;
+        cursor: col-resize
+      }
+
+      .g3 {
+        grid-area: g3;
+        cursor: row-resize
+      }
+
+      .card {
+        background: var(--sf);
+        border-radius: 4px;
+        box-shadow: var(--sh);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+        position: relative
+      }
+
+      .hd {
+        flex: none;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 8px 0 16px;
+        border-bottom: 1px solid var(--dv);
+        font: 500 14px Roboto, Arial, sans-serif
+      }
+
+      .hd .sp {
+        flex: 1
+      }
+
+      .bd {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 12px 16px
+      }
+
+      .tools {
+        grid-area: tools
+      }
+
+      .prev {
+        grid-area: prev
+      }
+
+      .live {
+        grid-area: live
+      }
+
+      .panel {
+        grid-area: panel
+      }
+
+      .link {
+        grid-area: link;
+        margin-top: 8px;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        flex-wrap: wrap
+      }
+
+      .tabs {
+        display: flex;
+        height: 48px;
+        flex: none;
+        border-bottom: 1px solid var(--dv)
+      }
+
+      .tabs button {
+        background: none;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        padding: 0 16px;
+        color: var(--t2);
+        font: 500 14px Roboto, Arial, sans-serif;
+        letter-spacing: .089em;
+        text-transform: uppercase;
+        cursor: pointer
+      }
+
+      .tabs button[aria-selected=true] {
+        color: var(--pr);
+        border-color: var(--pr)
+      }
+
+      .tabs button:hover {
+        background: var(--fl)
+      }
+
+      .tabs .sp {
+        flex: 1
+      }
+
+      .tabs .ex {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        color: var(--t2)
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 4px;
+        background: var(--pr);
+        color: var(--onpr);
+        font: 500 14px Roboto, Arial, sans-serif;
+        letter-spacing: .089em;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 3px 1px -2px rgba(0, 0, 0, .2), 0 2px 2px rgba(0, 0, 0, .14), 0 1px 5px rgba(0, 0, 0, .12);
+        gap: 8px;
+        white-space: nowrap
+      }
+
+      .btn.o {
+        background: none;
+        color: var(--pr);
+        box-shadow: none;
+        border: 1px solid var(--dv)
+      }
+
+      .btn.t {
+        background: none;
+        color: var(--pr);
+        box-shadow: none;
+        padding: 0 8px
+      }
+
+      .btn:hover:not(:disabled) {
+        filter: brightness(1.1)
+      }
+
+      .btn.o:hover:not(:disabled),
+      .btn.t:hover:not(:disabled) {
+        background: var(--fl);
+        filter: none
+      }
+
+      .btn:disabled,
+      .ib:disabled {
+        opacity: .38;
+        cursor: default;
+        box-shadow: none
+      }
+
+      .ib {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 0;
+        background: none;
+        color: inherit;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex: none
+      }
+
+      .ib:hover:not(:disabled) {
+        background: rgba(127, 127, 127, .2)
+      }
+
+      svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+        flex: none
+      }
+
+      .ib svg {
+        width: 24px;
+        height: 24px
+      }
+
+      td .ib {
+        width: 28px;
+        height: 28px
+      }
+
+      td .ib svg {
+        width: 18px;
+        height: 18px
+      }
+
+      .fld {
+        position: relative;
+        display: block;
+        background: var(--fl);
+        border-radius: 4px 4px 0 0;
+        border-bottom: 1px solid var(--t2);
+        margin-bottom: 12px
+      }
+
+      .fld:focus-within {
+        border-bottom: 2px solid var(--sec);
+        margin-bottom: 11px
+      }
+
+      .fld span {
+        position: absolute;
+        left: 12px;
+        top: 5px;
+        font-size: 11px;
+        line-height: 14px;
+        color: var(--t2);
+        pointer-events: none
+      }
+
+      .fld:focus-within span {
+        color: var(--sec)
+      }
+
+      .fld input,
+      .fld select {
+        width: 100%;
+        height: 48px;
+        padding: 18px 12px 2px;
+        background: none;
+        border: 0;
+        outline: 0;
+        color: var(--tx);
+        font: 400 15px Roboto, Arial, sans-serif
+      }
+
+      .fld select option,
+      .fld select optgroup {
+        background: var(--sf);
+        color: var(--tx)
+      }
+
+      .sw {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 40px;
+        cursor: pointer
+      }
+
+      .sw input {
+        appearance: none;
+        flex: none;
+        width: 34px;
+        height: 14px;
+        border-radius: 7px;
+        background: var(--t2);
+        opacity: .6;
+        position: relative;
+        margin: 0 3px 0 8px;
+        cursor: pointer;
+        transition: background .15s
+      }
+
+      .sw input::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: -3px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #fafafa;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+        transition: left .15s, background .15s
+      }
+
+      .sw input:checked {
+        background: var(--tr);
+        opacity: 1
+      }
+
+      .sw input:checked::after {
+        left: 14px;
+        background: var(--sec)
+      }
+
+      .ov {
+        margin: 12px 0 6px;
+        font: 500 12px Roboto, Arial, sans-serif;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--t2)
+      }
+
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px
+      }
+
+      .grid2 .btn {
+        padding: 0 8px;
+        letter-spacing: .04em
+      }
+
+      input[type=range] {
+        width: 100%;
+        accent-color: var(--sec);
+        margin: 0
+      }
+
+      .sl {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--t2)
+      }
+
+      .stage {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        gap: 8px;
+        padding: 8px;
+        overflow: auto;
+        background: var(--st);
+        border-radius: 0 0 4px 4px
+      }
+
+      .stage canvas {
+        margin: auto;
+        flex: none;
+        background: var(--sf);
+        border-radius: 2px;
+        box-shadow: var(--sh);
+        touch-action: none;
+        cursor: crosshair
+      }
+
+      .stage.pan canvas {
+        cursor: grab
+      }
+
+      iframe {
+        flex: 1;
+        width: 100%;
+        border: 0;
+        background: #fff;
+        border-radius: 0 0 4px 4px;
+        min-height: 0
+      }
+
+      code {
+        font: 12px/16px ui-monospace, Menlo, Consolas, monospace
+      }
+
+      .lk {
+        flex: 1;
+        min-width: 200px;
+        overflow: hidden
+      }
+
+      .lk code {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        background: var(--fl);
+        padding: 6px 8px;
+        border-radius: 4px;
+        cursor: text;
+        user-select: all
+      }
+
+      .lk small {
+        color: var(--t2);
+        display: block;
+        font-size: 11px;
+        line-height: 14px
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 13px
+      }
+
+      th {
+        position: sticky;
+        top: 0;
+        background: var(--sf);
+        color: var(--t2);
+        font-weight: 500;
+        text-align: left;
+        height: 40px;
+        box-shadow: 0 1px 0 var(--dv)
+      }
+
+      td,
+      th {
+        padding: 0 8px
+      }
+
+      td {
+        height: 36px;
+        border-bottom: 1px solid var(--dv)
+      }
+
+      td input {
+        width: 64px;
+        height: 28px;
+        background: var(--fl);
+        border: 0;
+        border-bottom: 1px solid var(--t2);
+        color: var(--tx);
+        padding: 0 4px;
+        font: inherit
+      }
+
+      td input:focus {
+        outline: 0;
+        border-color: var(--sec)
+      }
+
+      .msg {
+        font-size: 13px;
+        padding: 8px 12px;
+        border-radius: 4px;
+        margin-bottom: 8px;
+        border-left: 4px solid
+      }
+
+      .msg.e {
+        border-color: var(--er);
+        color: var(--er);
+        background: var(--fl)
+      }
+
+      .msg.w {
+        border-color: var(--wr);
+        color: var(--wr);
+        background: var(--fl)
+      }
+
+      .msg.ok {
+        border-color: var(--sec);
+        color: var(--sec);
+        background: var(--fl)
+      }
+
+      .doc h4 {
+        margin: 16px 0 4px;
+        font: 500 14px Roboto, Arial, sans-serif
+      }
+
+      .doc h4:first-child {
+        margin-top: 0
+      }
+
+      .doc p,
+      .doc li {
+        margin: 4px 0;
+        color: var(--tx)
+      }
+
+      .doc ul {
+        padding-left: 18px;
+        margin: 4px 0
+      }
+
+      .doc table td,
+      .doc table th {
+        height: 28px
+      }
+
+      #sn {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        background: #323232;
+        color: #fff;
+        padding: 14px 16px;
+        border-radius: 4px;
+        box-shadow: var(--sh);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s;
+        z-index: 9;
+        max-width: 90vw
+      }
+
+      #sn.on {
+        opacity: 1;
+        pointer-events: auto
+      }
+
+      #sn button {
+        background: none;
+        border: 0;
+        color: #80cbc4;
+        font: 500 14px Roboto, Arial, sans-serif;
+        text-transform: uppercase;
+        margin-left: 16px;
+        cursor: pointer
+      }
+
+      #menu {
+        display: none;
+        position: absolute;
+        right: 16px;
+        bottom: 58px;
+        width: 420px;
+        max-width: calc(100% - 32px);
+        max-height: 55vh;
+        overflow: auto;
+        background: var(--sf);
+        border-radius: 4px;
+        box-shadow: 0 5px 5px -3px rgba(0, 0, 0, .2), 0 8px 10px 1px rgba(0, 0, 0, .14), 0 3px 14px 2px rgba(0, 0, 0, .12);
+        z-index: 5
+      }
+
+      #menu.on {
+        display: block
+      }
+
+      #menu .ov {
+        padding: 0 16px
+      }
+
+      .mi {
+        display: flex;
+        align-items: center;
+        height: 40px;
+        padding: 0 4px 0 16px;
+        cursor: pointer;
+        gap: 8px
+      }
+
+      .mi:hover {
+        background: var(--fl)
+      }
+
+      .mi code {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap
+      }
+
+      @media(max-width:1099px), (max-height:619px) {
+
+        html,
+        body {
+          height: auto
+        }
+
+        body {
+          display: block
+        }
+
+        .dash {
+          display: flex;
+          flex-direction: column;
+          gap: 12px
+        }
+
+        .gt {
+          display: none
+        }
+
+        .link {
+          margin-top: 0
+        }
+
+        .tools,
+        .prev,
+        .live,
+        .panel {
+          resize: vertical;
+          overflow: hidden
+        }
+
+        .tools {
+          overflow: auto
+        }
+
+        .bar {
+          position: sticky;
+          top: 0
+        }
+
+        .tools {
+          order: 1
+        }
+
+        .prev {
+          order: 2;
+          height: 78vh;
+          min-height: 420px
+        }
+
+        .live {
+          order: 3;
+          height: 70vh;
+          min-height: 360px
+        }
+
+        .panel {
+          order: 4;
+          height: 60vh;
+          min-height: 320px
+        }
+
+        .link {
+          order: 5
+        }
+
+        .bar small {
+          display: none
+        }
+      }
+
+      .seg {
+        display: inline-flex;
+        border: 1px solid currentColor;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-right: 8px
+      }
+
+      .seg button {
+        background: none;
+        border: 0;
+        color: inherit;
+        padding: 0 14px;
+        height: 32px;
+        font: 500 13px Roboto, Arial, sans-serif;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        cursor: pointer
+      }
+
+      .seg button[aria-selected=true] {
+        background: rgba(127, 127, 127, .35)
+      }
+
+      .chip {
+        font: 12px/20px Roboto, Arial, sans-serif;
+        padding: 0 8px;
+        border-radius: 10px;
+        background: var(--fl);
+        color: var(--t2);
+        margin-left: 8px;
+        white-space: nowrap
+      }
+
+      .live .hd {
+        overflow: hidden;
+        white-space: nowrap
+      }
+
+      #scrim {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, .32);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s;
+        z-index: 7
+      }
+
+      #scrim.on {
+        opacity: 1;
+        pointer-events: auto
+      }
+
+      #dr {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 460px;
+        max-width: 100vw;
+        background: var(--sf);
+        box-shadow: 0 8px 10px -5px rgba(0, 0, 0, .2), 0 16px 24px 2px rgba(0, 0, 0, .14), 0 6px 30px 5px rgba(0, 0, 0, .12);
+        transform: translateX(105%);
+        transition: transform .2s;
+        z-index: 8;
+        display: flex;
+        flex-direction: column
+      }
+
+      #dr.on {
+        transform: none
+      }
+
+      .tb2 {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        padding: 4px 8px;
+        border-bottom: 1px solid var(--dv);
+        flex-wrap: wrap
+      }
+
+      .tb2 input[type=text] {
+        flex: 1;
+        min-width: 90px;
+        height: 32px;
+        background: var(--fl);
+        border: 0;
+        border-bottom: 1px solid var(--t2);
+        color: var(--tx);
+        padding: 0 8px;
+        font: inherit
+      }
+
+      .li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 4px 6px 12px;
+        border-bottom: 1px solid var(--dv)
+      }
+
+      .li canvas {
+        width: 36px;
+        height: 55px;
+        background: var(--st);
+        border-radius: 2px;
+        flex: none
+      }
+
+      .li .m {
+        flex: 1;
+        min-width: 0
+      }
+
+      .li .m input {
+        width: 100%;
+        background: none;
+        border: 0;
+        border-bottom: 1px solid transparent;
+        color: var(--tx);
+        font: 500 14px Roboto, Arial, sans-serif;
+        padding: 2px 0
+      }
+
+      .li .m input:focus {
+        outline: 0;
+        border-color: var(--sec)
+      }
+
+      .li .m code {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--t2)
+      }
+
+      .li .m small {
+        color: var(--t2)
+      }
+
+      .cb {
+        accent-color: var(--sec);
+        width: 18px;
+        height: 18px;
+        margin: 0 4px
+      }
+
+      #dlg {
+        display: none;
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 660px;
+        max-width: 94vw;
+        max-height: 88vh;
+        overflow: auto;
+        background: var(--sf);
+        border-radius: 4px;
+        box-shadow: 0 11px 15px -7px rgba(0, 0, 0, .2), 0 24px 38px 3px rgba(0, 0, 0, .14), 0 9px 46px 8px rgba(0, 0, 0, .12);
+        z-index: 8;
+        padding: 24px
+      }
+
+      #dlg.on {
+        display: block
+      }
+
+      #dlg pre {
+        background: var(--fl);
+        padding: 12px;
+        border-radius: 4px;
+        overflow: auto;
+        font: 12px/16px ui-monospace, Menlo, Consolas, monospace;
+        max-height: 36vh;
+        margin: 8px 0
+      }
+    </style>
+  </head>
+
+  <body>
+    <svg width="0" height="0" style="position:absolute">
+      <defs></defs>
+    </svg>
+    <header class="bar">
+      <h1>Santa Selfie Beard Editor</h1><small>glsk976</small><span class="sp"></span><button class="btn t adv-only" id="rl2" style="color:inherit">Reset layout</button>
+      <div class="seg" id="seg"><button data-md="simple">Simple</button><button data-md="adv">Advanced</button></div><button class="ib" id="un" data-i="undo" title="Undo (Ctrl+Z)"></button><button class="ib" id="re" data-i="redo" title="Redo (Ctrl+Y)"></button>
+    </header>
+    <main class="dash">
+      <aside class="card tools">
+        <div class="hd">Source and tools</div>
+        <div class="bd">
+          <label class="fld"><span>Santa Selfie URL or beard string</span><input id="imp" autocomplete="off" spellcheck="false"></label>
+          <div class="grid2"><button class="btn" id="bimp">Import</button><label class="fld" style="margin:0"><span>Preset</span><select id="pre"></select></label></div>
+          <div class="ov">Brush</div><label class="fld"><span>Tool</span><select id="tool"></select></label>
+          <div class="sl">Size<input id="br" type="range" min="1" max="5" value="2"></div>
+          <label class="sw">Mirror strokes (grid, sideburns)<input type="checkbox" id="sym"></label>
+          <div class="ov">Operations</div>
+          <label class="fld adv-only"><span>Region affected by operations</span><select id="reg">
+              <option value="all">Whole figure</option>
+              <option value="barba">Beard grid</option>
+              <option value="patilla">Sideburns</option>
+              <option value="pelo">Hair</option>
+            </select></label>
+          <label class="sw adv-only">Painting creates missing points<input type="checkbox" id="mk" checked></label>
+          <div class="grid2"><button class="btn o" id="apl">Apply tool</button><button class="btn o" id="fill">Fill</button><button class="btn o" id="orgb">Original shape</button><button class="btn o" id="clr">Clear</button><button class="btn o" id="mir">Mirror L to R</button><button class="btn o" id="rnd">Randomize</button><button class="btn o" id="inv">Invert points</button><button class="btn o" id="rst">Revert import</button></div>
+          <div class="ov">Link options</div>
+          <label class="fld"><span>Custom colors (rrggbb.rrggbb)</span><input id="cols" spellcheck="false"></label>
+          <label class="fld"><span>Site language</span><select id="lang">
+              <option>en</option>
+              <option>es</option>
+              <option>fr</option>
+              <option>de</option>
+              <option>pt-BR</option>
+            </select></label>
+          <label class="fld adv-only"><span>Page base URL ({lang} = language)</span><input id="base" spellcheck="false"></label>
+          <label class="fld adv-only"><span>Raw beard string (Enter to apply)</span><input id="raw" spellcheck="false"></label>
+          <label class="sw adv-only">Apply edits made on the page<input type="checkbox" id="sy" checked></label>
+          <label class="sw adv-only">Record history automatically<input type="checkbox" id="ar"></label>
+          <div class="adv-only">
+            <div class="ov">Point inspector</div>
+            <div id="ins"></div>
+          </div>
+          <div id="msg"></div>
+        </div>
+      </aside>
+      <div class="gt g1" id="g1"></div>
+      <section class="card prev">
+        <div class="tabs" id="mode"><button aria-selected="true" data-m="one">Editor</button><button data-m="cmp">Compare</button><span class="sp"></span>
+          <div class="ex"><label class="sw" style="min-height:0">Pan<input type="checkbox" id="pan"></label>
+            <div class="sl" style="width:150px"><span id="zl">100%</span><input id="zoom" type="range" min="1" max="3" step=".25" value="1"></div>
+          </div>
+        </div>
+        <div class="stage" id="stage"><canvas id="cv" width="1040" height="1600"></canvas><canvas id="co" width="1040" height="1600"></canvas></div>
+      </section>
+      <div class="gt g2" id="g2"></div>
+      <section class="card live">
+        <div class="hd">Original page, live<span id="sync" class="chip">Sync: idle</span><span class="sp"></span><button class="btn t" id="sbtn">Page sync</button><label class="sw" style="min-height:0">Auto-update<input type="checkbox" id="live" checked></label><button class="ib" id="rl" data-i="refresh" title="Reload frame"></button></div>
+        <iframe id="fr" title="Santa Selfie" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
+      </section>
+      <div class="gt g3" id="g3"></div>
+      <section class="card panel">
+        <div class="tabs" id="ptabs"><button aria-selected="true" data-p="pd">Runs</button><button data-p="pc">Documentation</button><button data-p="pt">Tests</button></div>
+        <div class="bd" id="pd">
+          <div class="row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span id="tot" style="flex:1;color:var(--t2)"></span><button class="btn o" id="norm">Normalize</button><button class="btn o" id="add" data-i="add">Add run</button></div>
+          <table id="tb"></table>
+        </div>
+        <div class="bd doc" id="pc" hidden>
+          <h4>Format</h4>
+          <p>The parameter is a run-length encoding of 645 point states. Each run is a decimal length followed by a state: one uppercase letter for states 0-25, otherwise a lowercase letter plus a second letter (value = 26 + (first-26)*52 + second, maximum 1377). Source: <code>static/scenes/santaselfie/js/encoding.js</code> and <code>cloth.js</code> (save/restore).</p>
+          <table>
+            <tr>
+              <th>State</th>
+              <th>Meaning</th>
+            </tr>
+            <tr>
+              <td>0</td>
+              <td>no point</td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>plain white point</td>
+            </tr>
+            <tr>
+              <td>n &gt; 0</td>
+              <td>n-1 = color + (9+custom) x (decoration + 15 x pattern)</td>
+            </tr>
+            <tr>
+              <td>color</td>
+              <td>0 none, 1-8 fixed colors, 9+ custom colors</td>
+            </tr>
+            <tr>
+              <td>pattern</td>
+              <td>0 none, 1 dots, 2 wave, 3 triangle</td>
+            </tr>
+            <tr>
+              <td>decoration</td>
+              <td>0 none, 1-14</td>
+            </tr>
+          </table>
+          <h4>Point layout</h4>
+          <p>Indices 0-597: beard grid, 23 x 26 in row order, lower corners clipped by a radius-11 circle. 598-613: sideburns. 614-644: hair (rows of 8, 9, 8, 6). Positions use the 1200 x 1400 game canvas with 20 px spacing. The generated original shape matches the first reference sample except for one clipped point.</p>
+          <h4>Colors parameter</h4>
+          <p>Custom colors travel in a separate <code>colors</code> parameter (up to 12, rrggbb separated by dots) and change how states split. Without it, states above 8 in the color field may not mean what they appear to.</p>
+          <h4>Controls</h4>
+          <ul>
+            <li>Import accepts a full URL or only the string. Invalid characters are rejected; unknown segments, missing or extra points are reported and never dropped silently.</li>
+            <li>White point and Erase create or remove points. Color, pattern and decoration only affect existing points and keep the other layers, as in the original.</li>
+            <li>Brush size sets the radius. Mirror strokes reflects on the grid and sideburns; hair has no mirror counterpart.</li>
+            <li>Pan drags the view, the slider zooms. Compare shows the imported state beside the edit.</li>
+            <li>Runs edits the real encoded structure. Normalize merges adjacent equal runs (2A3A becomes 5A). Copy and open are disabled while the string is invalid.</li>
+            <li>Presets: reference samples plus generated beard shapes, colors, patterns, decorations and themes. Generated presets are built from the real 645-point layout and checked automatically; Undo reverts a preset.</li>
+            <li>Favorites and history use localStorage when available.</li>
+          </ul>
+          <h4>Modes and layout</h4>
+          <p>Simple keeps the editor, the live page and the link bar. Advanced adds the Runs, Documentation and Tests panel, regions, the point inspector, the raw string, the base URL and the options below. Drag the gutters between panels to resize them (stacked layouts use the corner handle); Reset layout restores the defaults.</p>
+          <h4>Page sync</h4>
+          <p>Editor to page is automatic. Page to editor needs the userscript from Page sync, because the browser blocks reading another origin. When connected, each change of the page address (beard and colors) is applied here without reloading the frame; the switch Apply edits made on the page controls it. A page address without beard is the original shape.</p>
+          <h4>Saved links</h4>
+          <p>History opens a drawer with Favorites and History: filter, select several, Delete selected, Clear list, rename, thumbnails, export and import as JSON. Every deletion offers Undo. Advanced can record history automatically after 4 seconds without edits.</p>
+          <h4>Limits</h4>
+          <p>The preview reproduces point geometry, not the cloth physics or sprites. The live frame is cross-origin and cannot be read; if blank, the host or this environment blocks embedding, so use Open. Link acceptance by Google has not been verified from this sandbox.</p>
+        </div>
+        <div class="bd" id="pt" hidden><button class="btn" id="rt" style="margin-bottom:12px">Run tests</button>
+          <div id="tr"></div>
+        </div>
+      </section>
+      <footer class="card link">
+        <div class="lk"><small>beard parameter</small><code id="beard"></code></div>
+        <div class="lk" style="flex:2"><small>Link</small><code id="url"></code></div>
+        <button class="btn" id="cu" data-i="copy">Copy link</button><button class="btn o" id="cp">Copy parameter</button><button class="btn o" id="op" data-i="open">Open</button><button class="btn o" id="fav" data-i="star">Favorite</button><button class="btn o" id="dl" data-i="dl">Export</button><button class="btn o" id="hs" data-i="hist">History</button>
+      </footer>
+    </main>
+    <div id="scrim"></div>
+    <div id="dr" role="dialog" aria-label="Saved links">
+      <div class="hd">Saved links<span class="sp"></span><button class="ib" id="drx" data-i="x" title="Close"></button></div>
+      <div class="tabs" id="dt"><button aria-selected="true" data-k="ssf">Favorites</button><button data-k="ssh">History</button></div>
+      <div class="tb2"><input type="checkbox" class="cb" id="sa" title="Select all"><button class="btn t" id="dsel">Delete selected</button><button class="btn t" id="dall">Clear list</button><button class="btn t" id="dx">Export</button><button class="btn t" id="di">Import</button><input type="text" id="dq" placeholder="Filter" spellcheck="false"><input type="file" id="dfi" accept=".json" hidden></div>
+      <div id="dl2" style="flex:1;overflow:auto"></div>
+    </div>
+    <div id="dlg">
+      <h2 style="margin:0 0 8px;font:500 20px Roboto,Arial,sans-serif">Page sync</h2>
+      <p>Browsers do not let this page read the Google page inside the frame (different origin), so edits made there cannot be seen directly. A userscript running on the Google page can watch its address bar and send the beard and colors parameters to this editor.</p>
+      <ol>
+        <li>Install a userscript manager such as Tampermonkey.</li>
+        <li>Create a new script and paste the code below.</li>
+        <li>Reload the frame. The status chip reads Connected after the first update.</li>
+      </ol>
+      <pre id="us"></pre>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn t" id="dgx">Close</button><button class="btn" id="dgc" data-i="copy">Copy script</button></div>
+    </div>
+    <div id="sn"></div>
+    <script>
+      // beard format core (mirrors app.encoding from santa-tracker-web, Apache-2.0)
+      const SS = (() => {
+        const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+          MAXS = 26 + 26 * 52,
+          N = 645,
+          GW = 23,
+          GH = 26,
+          SX = 380;
+        const SPRAYS = ['red', 'orange', 'yellow', 'green', 'cyan', 'purple', 'pink', 'blue'],
+          PATTERNS = ['white dots', 'wave', 'triangle'],
+          DECOR = ['candy cane', 'gingerbread', 'star', 'teddy bear', 'snowman', 'bauble', 'bow', 'holly', 'light bulb', 'snowflake', 'gift', 'bell', 'tree', 'wreath'];
+        const s2l = s => {
+          if (!Number.isInteger(s) || s < 0 || s >= MAXS) throw new Error('State ' + s + ' out of range (0-' + (MAXS - 1) + ')');
+          return s < 26 ? L[s] : L[26 + Math.floor((s - 26) / 52)] + L[(s - 26) % 52]
+        };
+        const l2s = t => t.length == 1 ? L.indexOf(t) : 26 + (L.indexOf(t[0]) - 26) * 52 + L.indexOf(t[1]);
+
+        function parse(str) {
+          const runs = [],
+            unknown = [],
+            re = /([0-9]+)([A-Z]|[a-z][A-Za-z])/y;
+          let i = 0;
+          while (i < str.length) {
+            re.lastIndex = i;
+            const m = re.exec(str);
+            if (m) {
+              runs.push({
+                n: +m[1],
+                state: l2s(m[2])
+              });
+              i += m[0].length
+            } else {
+              let j = i + 1;
+              while (j < str.length) {
+                re.lastIndex = j;
+                if (/[0-9]/.test(str[j]) && re.test(str)) break;
+                j++
+              }
+              unknown.push({
+                pos: i,
+                text: str.slice(i, j)
+              });
+              i = j
+            }
+          }
+          return {
+            runs,
+            unknown
+          }
+        }
+        const total = r => r.reduce((a, x) => a + x.n, 0);
+
+        function expand(runs, lim = N) {
+          const s = [];
+          for (const r of runs) {
+            for (let k = 0; k < r.n && s.length < lim; k++) s.push(r.state);
+            if (s.length >= lim) break
+          }
+          while (s.length < lim) s.push(0);
+          return s
+        }
+
+        function decode(str) {
+          const p = parse(str),
+            t = total(p.runs),
+            w = [];
+          if (p.unknown.length) w.push('Unknown segments (kept): ' + p.unknown.map(u => JSON.stringify(u.text) + ' at ' + u.pos).join(', '));
+          if (t < N) w.push('Missing ' + (N - t) + ' points (the original page leaves them empty)');
+          if (t > N) w.push('Extra ' + (t - N) + ' points (the original page ignores them)');
+          return {
+            states: expand(p.runs),
+            runs: p.runs,
+            unknown: p.unknown,
+            total: t,
+            warnings: w
+          }
+        }
+        const encode = st => {
+          let o = '',
+            c = 1;
+          for (let i = 0; i < st.length; i++) {
+            if (st[i] === st[i + 1]) c++;
+            else {
+              o += c + s2l(st[i]);
+              c = 1
+            }
+          }
+          return o
+        };
+        const encodeRuns = r => r.map(x => {
+          if (!Number.isInteger(x.n) || x.n < 1) throw new Error('Invalid length: ' + x.n);
+          return x.n + s2l(x.state)
+        }).join('');
+        // state>0: 1+color+nS*(decoration+15*pattern), nS=9+nCustom
+        function split(s, c = 0) {
+          if (!s) return null;
+          const nS = 9 + c;
+          let v = s - 1;
+          const spray = v % nS;
+          v = Math.floor(v / nS);
+          return {
+            spray,
+            decor: v % 15,
+            pattern: Math.floor(v / 15)
+          }
+        }
+        const join = (o, c = 0) => 1 + (o.spray || 0) + (9 + c) * ((o.decor || 0) + 15 * (o.pattern || 0));
+
+        function layout() {
+          const P = [];
+          for (let y = 0; y < GH; y++)
+            for (let x = 0; x < GW; x++) {
+              const r = 11,
+                init = y > GH - 1 - r ? ((x - r) ** 2 + (y - (GH - 1 - r)) ** 2) < r * r : true;
+              P.push({
+                x: SX + x * 20,
+                y: 670 + y * 20,
+                part: 'barba',
+                init
+              })
+            }
+          for (let y = 1; y < 5; y++)
+            for (let x = 0; x < 2; x++) {
+              P.push({
+                x: SX + x * 20,
+                y: 670 - y * 20,
+                part: 'patilla',
+                init: true
+              });
+              P.push({
+                x: SX + (x + 21) * 20,
+                y: 670 - y * 20,
+                part: 'patilla',
+                init: true
+              })
+            }
+          for (const [a, b, r] of [
+              [3, 11, 3],
+              [3, 12, 2],
+              [4, 12, 1],
+              [5, 11, 0]
+            ])
+            for (let x = a; x < b; x++) P.push({
+              x: SX + 60 + x * 20,
+              y: 670 - 165 - r * 20,
+              part: 'pelo',
+              init: true
+            });
+          P.forEach((p, i) => {
+            p.mir = P.findIndex(q => q.part === p.part && q.y === p.y && q.x === 1200 - p.x)
+          });
+          return P
+        }
+        const originalStates = () => layout().map(p => p.init ? 1 : 0);
+        return {
+          N,
+          parse,
+          decode,
+          encode,
+          encodeRuns,
+          expand,
+          total,
+          split,
+          join,
+          layout,
+          originalStates,
+          s2l,
+          l2s,
+          SPRAYS,
+          PATTERNS,
+          DECOR,
+          MAXS
+        }
+      })();
+      if (typeof module !== 'undefined') module.exports = SS;
+    </script>
+    <script>
+      const $ = i => document.getElementById(i),
+        P = SS.layout(),
+        COL = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#00acc1', '#8e24aa', '#ec407a', '#1e88e5'];
+      const IC = {
+        undo: 'M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z',
+        redo: 'M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z',
+        copy: 'M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z',
+        open: 'M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
+        star: 'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+        dl: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
+        hist: 'M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',
+        refresh: 'M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A5.99 5.99 0 0 1 12 18a6 6 0 1 1 0-12c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+        add: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+        x: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+        up: 'M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z',
+        dn: 'M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z'
+      };
+      const ic = n => '<svg viewBox="0 0 24 24"><path d="' + IC[n] + '"/></svg>';
+      document.querySelectorAll('[data-i]').forEach(e => e.insertAdjacentHTML('afterbegin', ic(e.dataset.i)));
+      const CN = ['red', 'orange', 'yellow', 'green', 'cyan', 'purple', 'pink', 'blue'],
+        PN = ['white dots', 'wave', 'triangle'],
+        DN = ['candy cane', 'gingerbread', 'star', 'teddy bear', 'snowman', 'bauble', 'bow', 'holly', 'light bulb', 'snowflake', 'gift', 'bell', 'tree', 'wreath'];
+      const J = o => SS.join(o),
+        G = (fb, fo) => () => {
+          const s = SS.originalStates();
+          P.forEach((p, i) => {
+            const x = Math.round((p.x - 380) / 20),
+              y = Math.round((p.y - 670) / 20);
+            let r;
+            if (p.part === 'barba') r = fb(s[i], x, y, i);
+            else if (fo) r = fo(s[i], p, i);
+            if (r !== undefined) s[i] = r
+          });
+          return s
+        };
+      const PG = [
+        ['Reference samples', {
+          'Original shape': null,
+          'Small cut, lower left': '345B1A21B2A21B2A21B2A21B3A19B5A18B5A17B7A15B9A13B12A9B30A47B',
+          'Large cut, lower left': '345B1A21B2A21B2A21B2A21B6A16B11A12B5A2B2A13B7A15B9A13B12A9B30A47B',
+          'Small cut, lower right': '345B1A21B2A21B2A21B2A21B3A18B5A19B5A17B7A15B9A13B12A9B30A47B',
+          'No beard, no hair': '645A',
+          'Decorated sample': '95B1bf61B1bW17B1hQ126B1hQ7B1av34B1A4B1I16B2A4B2I5B2I8B2A15B1hQ5B2A21B3A19B4A19B5A2B1J14B7A1B3J6B2J3B9A1B3J4B3J2B12A8J1B30A34B2A5B2A4C'
+        }],
+        ['Beard shapes', {
+          'Full square beard': G(() => 1),
+          'Short beard': G((v, x, y) => v && y <= 10 ? 1 : 0),
+          'Medium beard': G((v, x, y) => v && y <= 17 ? 1 : 0),
+          'Goatee': G((v, x, y) => v && x >= 7 && x <= 15 && y >= 8 ? 1 : 0),
+          'Pointed beard': G((v, x, y) => Math.abs(x - 11) <= (25 - y) * .46 ? 1 : 0),
+          'Round beard': G((v, x, y) => ((x - 11) / 11) ** 2 + ((y - 8) / 17) ** 2 <= 1 ? 1 : 0),
+          'Chin strap': G((v, x, y) => v && (x <= 3 || x >= 19 || y >= 22) ? 1 : 0),
+          'Split beard': G((v, x, y) => v && (y < 7 || (x >= 3 && x <= 7) || (x >= 15 && x <= 19)) ? 1 : 0),
+          'Left half only': G((v, x) => v && x <= 11 ? 1 : 0),
+          'Diagonal cut': G((v, x, y) => v && x >= (y - 8) * .8 ? 1 : 0),
+          'Sawtooth bottom': G((v, x, y) => v && y <= 14 + (x % 4 < 2 ? 7 : 2) ? 1 : 0),
+          'Beard without hair': G(v => v, (v, p) => p.part === 'pelo' ? 0 : v),
+          'Hair only': G(() => 0),
+          'Sideburns only': G(() => 0, (v, p) => p.part === 'pelo' ? 0 : v),
+          'Checkerboard': G((v, x, y) => v && (x + y) % 2 === 0 ? 1 : 0),
+          'Vertical stripes': G((v, x) => v && x % 2 === 0 ? 1 : 0),
+          'Horizontal gaps': G((v, x, y) => v && y % 3 !== 2 ? 1 : 0),
+          'Comb': G((v, x, y) => v && (y < 7 || x % 3 !== 2) ? 1 : 0)
+        }],
+        ['Colors', {
+          'Rainbow, horizontal bands': G((v, x, y) => v ? J({
+            spray: 1 + Math.floor(y / 3.2) % 8
+          }) : 0),
+          'Rainbow, vertical bands': G((v, x) => v ? J({
+            spray: 1 + Math.floor(x / 2.9) % 8
+          }) : 0),
+          'Santa red': G(v => v ? J({
+            spray: 1
+          }) : 0),
+          'Frost blue': G(v => v ? J({
+            spray: 8
+          }) : 0),
+          'Elf green, red hair': G(v => v ? J({
+            spray: 4
+          }) : 0, (v, p) => p.part === 'pelo' ? J({
+            spray: 1
+          }) : v),
+          'Wizard purple': G(v => v ? J({
+            spray: 6
+          }) : 0),
+          'Flamingo pink': G(v => v ? J({
+            spray: 7
+          }) : 0),
+          'Ice gradient': G((v, x, y) => v ? (y < 8 ? 1 : J({
+            spray: y < 16 ? 5 : 8
+          })) : 0),
+          'Fire': G((v, x, y) => v ? (y >= 20 ? J({
+            spray: 1
+          }) : y >= 14 ? J({
+            spray: 2
+          }) : y >= 8 ? J({
+            spray: 3
+          }) : 1) : 0),
+          'Sunset': G((v, x, y) => v ? J({
+            spray: y < 9 ? 3 : y < 17 ? 2 : y < 22 ? 7 : 6
+          }) : 0),
+          'Christmas split': G((v, x) => v ? (x < 10 ? J({
+            spray: 1
+          }) : x > 12 ? J({
+            spray: 4
+          }) : 1) : 0),
+          'Candy cane stripes': G((v, x, y) => v ? ((x + y) % 6 < 3 ? J({
+            spray: 1
+          }) : 1) : 0),
+          'Tartan': G((v, x, y) => v ? (x % 6 === 0 || y % 6 === 0 ? J({
+            spray: 4
+          }) : J({
+            spray: 1
+          })) : 0),
+          'Disco': G((v, x, y) => v ? J({
+            spray: 1 + (x * 5 + y * 3 + x * y) % 8
+          }) : 0),
+          'Purple hair, white beard': G(v => v, (v, p) => p.part === 'pelo' ? J({
+            spray: 6
+          }) : v)
+        }],
+        ['Patterns', {
+          'Dots everywhere': G(v => v ? J({
+            pattern: 1
+          }) : 0),
+          'Waves everywhere': G(v => v ? J({
+            pattern: 2
+          }) : 0),
+          'Triangles everywhere': G(v => v ? J({
+            pattern: 3
+          }) : 0),
+          'Pattern rows': G((v, x, y) => v ? J({
+            pattern: 1 + y % 3
+          }) : 0),
+          'Pattern columns': G((v, x) => v ? J({
+            pattern: 1 + Math.floor(x / 3) % 3
+          }) : 0),
+          'Red dots': G(v => v ? J({
+            spray: 1,
+            pattern: 1
+          }) : 0),
+          'Blue waves': G(v => v ? J({
+            spray: 8,
+            pattern: 2
+          }) : 0),
+          'Green triangles': G(v => v ? J({
+            spray: 4,
+            pattern: 3
+          }) : 0),
+          'Rainbow waves': G((v, x, y) => v ? J({
+            spray: 1 + Math.floor(y / 3.2) % 8,
+            pattern: 2
+          }) : 0)
+        }],
+        ['Decorations', {
+          'Christmas lights': G((v, x, y) => v ? (x % 2 === 0 && y === 12 + Math.round(3 * Math.sin(x / 2)) ? J({
+            decor: 9
+          }) : 1) : 0),
+          'Snowfall': G((v, x, y) => v ? ((x * 7 + y * 13) % 11 === 0 ? J({
+            decor: 10
+          }) : 1) : 0),
+          'Starry': G((v, x, y) => v ? ((x * 5 + y * 11) % 13 === 0 ? J({
+            decor: 3
+          }) : 1) : 0),
+          'Presents at the bottom': G((v, x, y) => v ? (y >= 21 && x % 3 === 0 ? J({
+            decor: 11
+          }) : 1) : 0),
+          'Candy canes': G((v, x, y) => v ? (x % 4 === 0 && y % 4 === 0 ? J({
+            decor: 1
+          }) : 1) : 0),
+          'Bells and holly': G((v, x, y) => v ? ((x + y) % 5 === 0 ? J({
+            decor: (x + y) % 2 ? 12 : 8
+          }) : 1) : 0),
+          'Teddy bears': G((v, x, y) => v ? ((x * 3 + y * 7) % 17 === 0 ? J({
+            decor: 4
+          }) : 1) : 0),
+          'Snowmen': G((v, x, y) => v ? ((x * 5 + y * 3) % 19 === 0 ? J({
+            decor: 5
+          }) : 1) : 0),
+          'Wreath ring': G((v, x, y) => {
+            if (!v) return 0;
+            const d = Math.hypot(x - 11, y - 11);
+            return d >= 8 && d < 10 && (x + y) % 2 === 0 ? J({
+              spray: 4,
+              decor: 14
+            }) : 1
+          }),
+          'Gingerbread party': G((v, x, y) => v ? ((x + 2 * y) % 7 === 0 ? J({
+            spray: 3,
+            decor: 2
+          }) : 1) : 0),
+          'Decoration sampler': G((v, x, y) => v ? ((x + y) % 3 === 0 ? J({
+            decor: 1 + (x + 2 * y) % 14
+          }) : 1) : 0)
+        }],
+        ['Themes', {
+          'Christmas tree': G((v, x, y) => {
+            if (!v || Math.abs(x - 11) > y * .42) return 0;
+            return (x * 3 + y * 5) % 9 === 0 ? J({
+              spray: 4,
+              decor: 6
+            }) : J({
+              spray: 4
+            })
+          }),
+          'Heart': G((v, x, y) => {
+            const X = (x - 11) / 9,
+              Y = (13 - y) / 9;
+            return (X * X + Y * Y - 1) ** 3 - X * X * Y ** 3 <= 0 ? J({
+              spray: 1
+            }) : 0
+          }),
+          'Wrapped gift': G((v, x, y) => {
+            if (!v) return 0;
+            if (x === 11 && y === 10) return J({
+              spray: 3,
+              decor: 7
+            });
+            return Math.abs(x - 11) <= 1 || y === 12 || y === 13 ? J({
+              spray: 4
+            }) : J({
+              spray: 1
+            })
+          }),
+          'Wizard stars': G((v, x, y) => v ? ((x * 5 + y * 7) % 10 === 0 ? J({
+            spray: 6,
+            decor: 3
+          }) : J({
+            spray: 6
+          })) : 0),
+          'Frosty night': G((v, x, y) => v ? ((x * 7 + y * 13) % 11 === 0 ? J({
+            spray: 8,
+            pattern: 1,
+            decor: 10
+          }) : J({
+            spray: 8,
+            pattern: 1
+          })) : 0),
+          'Holiday lights beard': G((v, x, y) => v ? (y % 6 === 0 && x % 2 === 0 ? J({
+            spray: x % 4 ? 1 : 4,
+            decor: 9
+          }) : J({
+            spray: x % 2 ? 1 : 4
+          })) : 0),
+          'Ice crystal': G((v, x, y) => v ? ((x + y) % 4 === 0 ? J({
+            spray: 5,
+            decor: 10
+          }) : J({
+            spray: y < 12 ? 5 : 8
+          })) : 0),
+          'Gingerbread icing': G((v, x, y) => v ? (x % 4 === 0 || y % 4 === 0 ? J({
+            spray: 3
+          }) : J({
+            spray: 2,
+            pattern: 1
+          })) : 0),
+          'Everything at once': G((v, x, y) => v ? J({
+            spray: 1 + (x + y) % 8,
+            decor: (x * y) % 5 === 0 ? 1 + (x + y) % 14 : 0,
+            pattern: (x + 2 * y) % 7 === 0 ? 1 + x % 3 : 0
+          }) : 0)
+        }]
+      ];
+      const PRE = Object.assign({}, ...PG.map(g => g[1]));
+      let sel = null,
+        runs, orig, colors = '',
+        origC = '',
+        undo = [],
+        redo = [],
+        unk = [],
+        bad = false,
+        down = false,
+        pn = null,
+        timer;
+      const nC = () => colors ? colors.split('.').length : 0,
+        pre = s => JSON.stringify(s.map(r => [r.n, r.state])),
+        fromStates = s => SS.parse(SS.encode(s)).runs,
+        states = () => SS.expand(runs);
+      const DEF = 'https://santatracker.google.com/intl/{lang}/santaselfie.html',
+        okCol = v => /^[0-9a-f]{6}(\.[0-9a-f]{6})*$/.test(v),
+        esc = s => String(s).replace(/[&<>"]/g, c => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;'
+        } [c]));
+      const BASE = () => {
+        const v = $('base').value.trim();
+        return (/^https:\/\/[^\s"'<>]+$/.test(v) ? v : DEF).replace('{lang}', $('lang').value)
+      };
+      const link = (e, c = colors) => {
+        const b = BASE();
+        return b + (b.includes('?') ? '&' : '?') + 'beard=' + e + (c ? '&colors=' + c : '')
+      };
+
+      function toast(m, fn, lb) {
+        const s = $('sn');
+        s.textContent = m;
+        if (fn) {
+          const b = document.createElement('button');
+          b.textContent = lb || 'Undo';
+          b.onclick = () => {
+            fn();
+            s.classList.remove('on')
+          };
+          s.append(b)
+        }
+        s.classList.add('on');
+        clearTimeout(s.t);
+        s.t = setTimeout(() => s.classList.remove('on'), fn ? 6000 : 2200)
+      }
+
+      function copy(t) {
+        const ok = () => toast('Copied to clipboard');
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok, () => {
+          const a = document.createElement('textarea');
+          a.value = t;
+          document.body.append(a);
+          a.select();
+          try {
+            document.execCommand('copy');
+            ok()
+          } catch (e) {
+            toast('Copy failed')
+          }
+          a.remove()
+        })
+      }
+      const ls = {
+        g: k => {
+          try {
+            return JSON.parse(localStorage.getItem(k) || '[]')
+          } catch (e) {
+            return []
+          }
+        },
+        s: (k, v) => {
+          try {
+            localStorage.setItem(k, JSON.stringify(v))
+          } catch (e) {}
+        }
+      };
+
+      function buildTools() {
+        const t = $('tool'),
+          keep = t.value;
+        t.innerHTML = '';
+        const g = (l, a) => {
+          const o = document.createElement('optgroup');
+          o.label = l;
+          a.forEach(([n, v]) => o.append(new Option(n, v)));
+          t.append(o)
+        };
+        g('Points', [
+          ['White point', 'w'],
+          ['Erase', 'e'],
+          ['Inspect point', 'i']
+        ]);
+        g('Color', [
+          ['Remove color', 'c0'], ...CN.map((n, i) => ['Color: ' + n, 'c' + (i + 1)]), ...(colors ? colors.split('.').map((c, i) => ['Custom ' + (i + 1) + ' #' + c, 'u' + (i + 1)]) : [])
+        ]);
+        g('Pattern', [
+          ['Remove pattern', 'p0'], ...PN.map((n, i) => ['Pattern: ' + n, 'p' + (i + 1)])
+        ]);
+        g('Decoration', [
+          ['Remove decoration', 'd0'], ...DN.map((n, i) => ['Decoration: ' + n, 'd' + (i + 1)])
+        ]);
+        if ([...t.options].some(o => o.value === keep)) t.value = keep
+      }
+
+      function tool(s, t) {
+        const k = t[0],
+          a = +t.slice(1);
+        if (k === 'e') return 0;
+        if (k === 'w') return 1;
+        if (!s) return 0;
+        const o = SS.split(s, nC());
+        if (k === 'c') o.spray = a;
+        else if (k === 'u') o.spray = 8 + a;
+        else if (k === 'p') o.pattern = a;
+        else o.decor = a;
+        return SS.join(o, nC())
+      }
+      const cOf = sp => sp <= 8 ? COL[sp - 1] : '#' + ((colors.split('.')[sp - 9]) || 'a0522d');
+
+      function draw(cv, st, cs, hl) {
+        cs = cs == null ? colors : cs;
+        const n = cs ? cs.split('.').length : 0,
+          x = cv.getContext('2d'),
+          k = cv.width / 520;
+        x.setTransform(k, 0, 0, k, 0, 0);
+        x.clearRect(0, 0, 520, 800);
+        x.translate(-350, -430);
+        if (k > 1) {
+          x.setLineDash([6, 6]);
+          x.strokeStyle = 'rgba(120,130,150,.7)';
+          x.beginPath();
+          x.arc(600, 700, 240, 0, 7);
+          x.stroke();
+          x.setLineDash([])
+        }
+        P.forEach((p, i) => {
+          const s = st[i],
+            o = s ? SS.split(s, n) : null;
+          x.beginPath();
+          x.arc(p.x, p.y, s ? 11 : 3, 0, 7);
+          x.fillStyle = !s ? 'rgba(120,130,150,.35)' : o.spray ? (o.spray <= 8 ? COL[o.spray - 1] : '#' + (cs.split('.')[o.spray - 9] || 'a0522d')) : '#fff';
+          x.fill();
+          if (s) {
+            x.strokeStyle = '#8a93a6';
+            x.lineWidth = 1;
+            x.stroke();
+            if (o.pattern) {
+              x.fillStyle = x.strokeStyle = '#222';
+              x.lineWidth = 2;
+              if (o.pattern === 1) x.fillRect(p.x - 3, p.y - 3, 6, 6);
+              else if (o.pattern === 2) {
+                x.beginPath();
+                x.moveTo(p.x - 7, p.y);
+                x.quadraticCurveTo(p.x - 3.5, p.y - 6, p.x, p.y);
+                x.quadraticCurveTo(p.x + 3.5, p.y + 6, p.x + 7, p.y);
+                x.stroke()
+              } else {
+                x.beginPath();
+                x.moveTo(p.x, p.y - 6);
+                x.lineTo(p.x + 6, p.y + 5);
+                x.lineTo(p.x - 6, p.y + 5);
+                x.closePath();
+                x.fill()
+              }
+            }
+            if (o.decor) {
+              x.fillStyle = '#111';
+              x.font = 'bold 13px sans-serif';
+              x.fillText(String.fromCharCode(96 + o.decor), p.x - 4, p.y + 5)
+            }
+          }
+        });
+        if (hl != null && P[hl]) {
+          x.strokeStyle = '#ffab00';
+          x.lineWidth = 4;
+          x.beginPath();
+          x.arc(P[hl].x, P[hl].y, 16, 0, 7);
+          x.stroke()
+        }
+      }
+
+      function fit() {
+        const st = $('stage'),
+          two = $('mode').dataset.m === 'cmp',
+          n = two ? 2 : 1,
+          z = +$('zoom').value,
+          w = (st.clientWidth - 16 - (n - 1) * 8) / n,
+          h = st.clientHeight - 16,
+          s = Math.max(.2, Math.min(w / 520, h / 800)) * z;
+        [$('cv'), $('co')].forEach(c => {
+          c.style.width = 520 * s + 'px';
+          c.style.height = 800 * s + 'px'
+        });
+        $('co').style.display = two ? 'block' : 'none';
+        $('zl').textContent = Math.round(z * 100) + '%'
+      }
+      new ResizeObserver(fit).observe($('stage'));
+
+      function out() {
+        let e = '',
+          w = [],
+          er = [];
+        try {
+          e = SS.encodeRuns(runs)
+        } catch (x) {
+          er.push(x.message)
+        }
+        if (!er.length && !e) er.push('The string is empty: add at least one run');
+        const t = SS.total(runs);
+        if (!er.length) {
+          if (t < SS.N) w.push('Missing ' + (SS.N - t) + ' points (the original page leaves them empty)');
+          if (t > SS.N) w.push('Extra ' + (t - SS.N) + ' points (the original page ignores them)')
+        }
+        let np = 0;
+        states().forEach(s => {
+          if (s && SS.split(s, nC()).pattern > 3) np++
+        });
+        if (np) w.push(np + ' points have an out-of-range pattern (>3)');
+        unk.forEach(u => er.push('Unknown segment at ' + u.pos + ': ' + u.text));
+        bad = er.length > 0;
+        $('msg').innerHTML = er.map(x => '<div class="msg e">' + esc(x) + '</div>').join('') + w.map(x => '<div class="msg w">' + esc(x) + '</div>').join('') + (!er.length && !w.length ? '<div class="msg ok">Valid: 645 points</div>' : '');
+        if (!bad) {
+          $('beard').textContent = e;
+          if (document.activeElement !== $('raw')) $('raw').value = e;
+          const u = link(e);
+          $('url').textContent = u;
+          frame(u);
+          rec(u)
+        }
+        ['cu', 'cp', 'op', 'fav', 'dl'].forEach(i => $(i).disabled = bad);
+        $('un').disabled = !undo.length;
+        $('re').disabled = !redo.length;
+        $('tot').textContent = t + ' / ' + SS.N + ' points, ' + runs.length + ' runs';
+        draw($('cv'), states(), null, sel);
+        try {
+          draw($('co'), SS.expand(orig), origC)
+        } catch (x) {}
+        table();
+        insp()
+      }
+      const snapObj = () => JSON.stringify({
+        r: runs.map(r => [r.n, r.state]),
+        o: orig.map(r => [r.n, r.state]),
+        c: colors,
+        oc: origC
+      });
+      const snap = () => {
+        undo.push(snapObj());
+        if (undo.length > 100) undo.shift();
+        redo = []
+      };
+
+      function restore(j) {
+        const d = JSON.parse(j);
+        runs = d.r.map(([n, state]) => ({
+          n,
+          state
+        }));
+        orig = d.o.map(([n, state]) => ({
+          n,
+          state
+        }));
+        colors = d.c;
+        origC = d.oc;
+        $('cols').value = colors;
+        unk = [];
+        buildTools()
+      }
+      $('un').onclick = () => {
+        if (!undo.length) return;
+        redo.push(snapObj());
+        restore(undo.pop());
+        out()
+      };
+      $('re').onclick = () => {
+        if (!redo.length) return;
+        undo.push(snapObj());
+        restore(redo.pop());
+        out()
+      };
+      addEventListener('keydown', e => {
+        if (!(e.ctrlKey || e.metaKey) || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+        if (e.key === 'z') {
+          e.preventDefault();
+          $('un').click()
+        }
+        if (e.key === 'y') {
+          e.preventDefault();
+          $('re').click()
+        }
+      });
+
+      function frame(u) {
+        if (!$('live').checked) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          if ($('fr').dataset.u !== u) {
+            $('fr').dataset.u = u;
+            $('fr').src = u
+          }
+        }, 900)
+      }
+      $('live').onchange = out;
+      $('rl').onclick = () => {
+        const u = $('url').textContent;
+        $('fr').src = 'about:blank';
+        setTimeout(() => {
+          $('fr').dataset.u = u;
+          $('fr').src = u
+        }, 50)
+      };
+      $('lang').onchange = out;
+
+      function table() {
+        if ($('pd').hidden || !$('pd').offsetParent) return;
+        let i = 0,
+          h = '<tr><th>#</th><th>ID</th><th>Type (part)</th><th>State</th><th>Length</th><th>X</th><th>Y</th><th></th></tr>';
+        runs.forEach((r, k) => {
+          const o = SS.split(r.state, nC()),
+            p = P[i] || {},
+            ty = !r.state ? 'empty' : o.decor ? 'decoration ' + o.decor : o.pattern ? 'pattern ' + o.pattern : o.spray ? 'color ' + o.spray : 'white';
+          let id = '-';
+          try {
+            id = r.n + SS.s2l(r.state)
+          } catch (e) {}
+          h += `<tr><td>${k}</td><td><code>${id}</code></td><td>${ty} (${p.part||'beyond'})</td><td><input type=number min=0 max=${SS.MAXS-1} value=${r.state} data-k=${k} data-f=state></td><td><input type=number min=1 value=${r.n} data-k=${k} data-f=n></td><td>${p.x??''}</td><td>${p.y??''}</td><td style="white-space:nowrap"><button class=ib data-a=up data-k=${k} title="Move up">${ic('up')}</button><button class=ib data-a=dn data-k=${k} title="Move down">${ic('dn')}</button><button class=ib data-a=dup data-k=${k} title="Duplicate">${ic('copy')}</button><button class=ib data-a=del data-k=${k} title="Delete">${ic('x')}</button></td></tr>`;
+          i += r.n
+        });
+        $('tb').innerHTML = h
+      }
+      $('tb').onchange = e => {
+        const t = e.target,
+          k = +t.dataset.k;
+        if (t.dataset.f == null) return;
+        snap();
+        runs[k][t.dataset.f] = Math.trunc(+t.value);
+        out()
+      };
+      $('tb').onclick = e => {
+        const b = e.target.closest('button'),
+          a = b && b.dataset.a,
+          k = b && +b.dataset.k;
+        if (!a) return;
+        snap();
+        if (a === 'del') runs.splice(k, 1);
+        if (a === 'dup') runs.splice(k, 0, {
+          ...runs[k]
+        });
+        if (a === 'up' && k > 0)[runs[k - 1], runs[k]] = [runs[k], runs[k - 1]];
+        if (a === 'dn' && k < runs.length - 1)[runs[k + 1], runs[k]] = [runs[k], runs[k + 1]];
+        out()
+      };
+      $('add').onclick = () => {
+        snap();
+        runs.push({
+          n: 1,
+          state: 0
+        });
+        out()
+      };
+      $('norm').onclick = () => {
+        snap();
+        const m = [];
+        runs.forEach(r => {
+          const l = m[m.length - 1];
+          l && l.state === r.state ? l.n += r.n : m.push({
+            ...r
+          })
+        });
+        runs = m;
+        out()
+      };
+
+      function pick(mx, my) {
+        let b = -1,
+          d = 30;
+        P.forEach((p, i) => {
+          const q = Math.hypot(p.x - mx, p.y - my);
+          if (q < d) {
+            d = q;
+            b = i
+          }
+        });
+        return b
+      }
+
+      function paint(e) {
+        const c = $('cv'),
+          r = c.getBoundingClientRect(),
+          mx = (e.clientX - r.left) * 520 / r.width + 350,
+          my = (e.clientY - r.top) * 800 / r.height + 430,
+          t = $('tool').value;
+        if (t === 'i') {
+          const b = pick(mx, my);
+          if (b >= 0) {
+            sel = b;
+            out()
+          }
+          return
+        }
+        const rad = 10 + ($('br').value - 1) * 14,
+          s = states(),
+          mk = $('mk').checked && (t === 'w' || /^[cupd][1-9]/.test(t)),
+          f = v => (!v && mk) ? tool(1, t) : tool(v, t);
+        P.forEach((p, i) => {
+          if (Math.hypot(p.x - mx, p.y - my) <= rad) {
+            s[i] = f(s[i]);
+            if ($('sym').checked && p.mir >= 0) s[p.mir] = f(s[p.mir])
+          }
+        });
+        runs = fromStates(s);
+        out()
+      }
+      $('cv').onpointerdown = e => {
+        down = true;
+        $('cv').setPointerCapture(e.pointerId);
+        if ($('pan').checked) {
+          pn = [e.clientX, e.clientY];
+          return
+        }
+        if ($('tool').value !== 'i') snap();
+        paint(e)
+      };
+      $('cv').onpointermove = e => {
+        if (!down) return;
+        if (pn) {
+          const w = $('stage');
+          w.scrollLeft -= e.clientX - pn[0];
+          w.scrollTop -= e.clientY - pn[1];
+          pn = [e.clientX, e.clientY]
+        } else if ($('tool').value !== 'i') paint(e)
+      };
+      $('cv').onpointerup = () => {
+        down = false;
+        pn = null
+      };
+
+      function insp() {
+        const el = $('ins');
+        if (sel == null) {
+          el.innerHTML = '<small>Choose the Inspect point tool and click a point.</small>';
+          return
+        }
+        const s = states()[sel],
+          p = P[sel],
+          o = SS.split(s, nC()) || {
+            spray: 0,
+            decor: 0,
+            pattern: 0
+          },
+          op = (a, v) => a.map((n, i) => `<option value=${i+1}${v===i+1?' selected':''}>${n}</option>`).join(''),
+          cl = [...CN, ...(colors ? colors.split('.').map((c, i) => 'Custom ' + (i + 1)) : [])];
+        el.innerHTML = `<div style="margin-bottom:8px">Point ${sel} (${p.part}) at ${p.x}, ${p.y}</div><div class="grid2"><label class="fld"><span>State</span><input id="is" type="number" min="0" max="${SS.MAXS-1}" value="${s}"></label><label class="fld"><span>Present</span><select id="ip"><option value=0>No</option><option value=1${s?' selected':''}>Yes</option></select></label><label class="fld"><span>Color</span><select id="ic"><option value=0>None</option>${op(cl,o.spray)}</select></label><label class="fld"><span>Pattern</span><select id="ia"><option value=0>None</option>${op(PN,o.pattern)}</select></label><label class="fld"><span>Decoration</span><select id="id"><option value=0>None</option>${op(DN,o.decor)}</select></label></div>`
+      }
+      $('ins').onchange = e => {
+        const t = e.target.id;
+        if (sel == null) return;
+        const s = states();
+        snap();
+        if (t === 'is') s[sel] = Math.max(0, Math.min(SS.MAXS - 1, Math.trunc(+e.target.value) || 0));
+        else if (t === 'ip') s[sel] = +e.target.value ? (s[sel] || 1) : 0;
+        else if (s[sel]) {
+          const o = SS.split(s[sel], nC());
+          o.spray = +$('ic').value;
+          o.pattern = +$('ia').value;
+          o.decor = +$('id').value;
+          s[sel] = SS.join(o, nC())
+        } else {
+          undo.pop();
+          return
+        }
+        runs = fromStates(s);
+        out()
+      };
+      $('zoom').oninput = fit;
+      $('pan').onchange = () => $('stage').classList.toggle('pan', $('pan').checked);
+      $('mode').onclick = e => {
+        const b = e.target.closest('button[data-m]');
+        if (!b) return;
+        $('mode').dataset.m = b.dataset.m;
+        $('mode').querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
+        fit()
+      };
+      $('mode').dataset.m = 'one';
+      $('ptabs').onclick = e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        $('ptabs').querySelectorAll('button').forEach(x => {
+          x.setAttribute('aria-selected', x === b);
+          $(x.dataset.p).hidden = x !== b
+        });
+        if (b.dataset.p === 'pt') $('rt').click();
+        if (b.dataset.p === 'pd') table()
+      };
+      const inR = i => $('reg').value === 'all' || P[i].part === $('reg').value,
+        act = f => () => {
+          snap();
+          f();
+          out()
+        },
+        ed = f => act(() => {
+          const s = states();
+          P.forEach((p, i) => {
+            if (inR(i)) s[i] = f(s[i], i)
+          });
+          runs = fromStates(s)
+        });
+      $('clr').onclick = ed(() => 0);
+      $('fill').onclick = ed(v => v || 1);
+      $('orgb').onclick = ed((v, i) => P[i].init ? (v || 1) : 0);
+      $('inv').onclick = ed(v => v ? 0 : 1);
+      $('rst').onclick = act(() => {
+        runs = orig.map(r => ({
+          ...r
+        }));
+        colors = origC;
+        $('cols').value = colors;
+        unk = [];
+        buildTools()
+      });
+      $('apl').onclick = ed(v => v ? tool(v, $('tool').value === 'i' ? 'w' : $('tool').value) : v);
+      $('mir').onclick = act(() => {
+        const s = states();
+        P.forEach((p, i) => {
+          if (inR(i) && p.mir >= 0 && p.x < 600) s[p.mir] = s[i]
+        });
+        runs = fromStates(s)
+      });
+      $('rnd').onclick = ed((v, i) => P[i].init ? (Math.random() < .1 ? SS.join({
+        spray: 1 + Math.floor(Math.random() * 8)
+      }, nC()) : Math.random() < .04 ? SS.join({
+        decor: 1 + Math.floor(Math.random() * 14)
+      }, nC()) : 1) : 0);
+      $('raw').onkeydown = e => {
+        if (e.key !== 'Enter') return;
+        const v = $('raw').value.trim();
+        if (!v || /[^0-9A-Za-z]/.test(v)) {
+          toast('Malformed string: letters and digits only');
+          return
+        }
+        snap();
+        const p = SS.parse(v);
+        runs = p.runs;
+        unk = p.unknown;
+        out()
+      };
+
+      function load(b, c, nosnap) {
+        if (!nosnap) snap();
+        colors = c;
+        origC = c;
+        $('cols').value = c;
+        if (b === null) {
+          runs = fromStates(SS.originalStates());
+          unk = []
+        } else {
+          const p = SS.parse(b);
+          runs = p.runs;
+          unk = p.unknown
+        }
+        orig = runs.map(r => ({
+          ...r
+        }));
+        buildTools();
+        out()
+      }
+
+      function imp(txt) {
+        txt = txt.trim();
+        let b = txt,
+          c = '';
+        const m = txt.match(/[?&]beard=([^&#]*)/),
+          mc = txt.match(/[?&]colors=([^&#]*)/);
+        if (m) {
+          b = m[1];
+          c = mc ? mc[1] : ''
+        } else if (/^https?:\/\//i.test(txt)) {
+          if (/santaselfie/i.test(txt)) return load(null, '');
+          toast('Not a Santa Selfie link');
+          return
+        } else if (/[?=\/]/.test(txt)) {
+          toast('No beard parameter found');
+          return
+        }
+        try {
+          b = decodeURIComponent(b)
+        } catch (e) {}
+        if (!b || /[^0-9A-Za-z]/.test(b)) {
+          toast('Malformed string: letters and digits only');
+          return
+        }
+        if (c && !okCol(c)) {
+          toast('Invalid colors parameter, ignored');
+          c = ''
+        }
+        load(b, c)
+      }
+      $('bimp').onclick = () => imp($('imp').value);
+      $('imp').onkeydown = e => e.key === 'Enter' && imp($('imp').value);
+      $('cols').onchange = () => {
+        const v = $('cols').value.trim();
+        if (v && !okCol(v)) {
+          toast('Format: rrggbb.rrggbb');
+          return
+        }
+        snap();
+        colors = v;
+        buildTools();
+        out()
+      };
+      $('pre').add(new Option('Choose a preset...', ''));
+      PG.forEach(([l, mm]) => {
+        const o = document.createElement('optgroup');
+        o.label = l;
+        Object.keys(mm).forEach(k => o.append(new Option(k, k)));
+        $('pre').append(o)
+      });
+
+      function loadS(s) {
+        snap();
+        colors = '';
+        origC = '';
+        $('cols').value = '';
+        runs = fromStates(s);
+        unk = [];
+        orig = runs.map(r => ({
+          ...r
+        }));
+        buildTools();
+        out()
+      }
+      $('pre').onchange = () => {
+        const k = $('pre').value;
+        if (!k) return;
+        const v = PRE[k];
+        $('pre').value = '';
+        if (v === null) load(null, '');
+        else if (typeof v === 'function') loadS(v());
+        else imp(v)
+      };
+      const norm = a => (Array.isArray(a) ? a : []).map(x => typeof x === 'string' ? {
+          u: x,
+          n: '',
+          t: 0
+        } : x).filter(x => x && typeof x.u === 'string'),
+        L = k => norm(ls.g(k));
+      let dk = 'ssf',
+        dsel = new Set(),
+        rt;
+
+      function addList(k, u, n) {
+        const a = L(k).filter(x => x.u !== u);
+        a.unshift({
+          u,
+          n: n || '',
+          t: Date.now()
+        });
+        ls.s(k, a.slice(0, k === 'ssf' ? 100 : 60))
+      }
+      const addHist = u => addList('ssh', u);
+
+      function rec(u) {
+        if (!$('ar').checked) return;
+        clearTimeout(rt);
+        rt = setTimeout(() => {
+          addHist(u);
+          if ($('dr').classList.contains('on') && dk === 'ssh') lst()
+        }, 4000)
+      }
+      $('cu').onclick = () => {
+        copy($('url').textContent);
+        addHist($('url').textContent)
+      };
+      $('cp').onclick = () => {
+        copy($('beard').textContent);
+        addHist($('url').textContent)
+      };
+      $('op').onclick = () => {
+        window.open($('url').textContent, '_blank', 'noopener');
+        addHist($('url').textContent)
+      };
+      $('fav').onclick = () => {
+        addList('ssf', $('url').textContent);
+        toast('Saved to favorites')
+      };
+      const dlf = (t, n, y) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([t], {
+          type: y
+        }));
+        a.download = n;
+        a.click()
+      };
+      $('dl').onclick = () => dlf($('url').textContent + '\n', 'santa-selfie-link.txt', 'text/plain');
+
+      function lst() {
+        const a = L(dk),
+          q = $('dq').value.toLowerCase();
+        $('dl2').innerHTML = a.map((x, i) => ({
+          x,
+          i
+        })).filter(({
+          x
+        }) => !q || (x.u + x.n).toLowerCase().includes(q)).map(({
+          x,
+          i
+        }) => `<div class=li><input type=checkbox class=cb data-i=${i}${dsel.has(i)?' checked':''}><canvas width=104 height=160 data-i=${i}></canvas><div class=m><input data-n=${i} value="${esc(x.n)}" placeholder="Untitled"><code>${esc(x.u.replace(/^.*beard=/,''))}</code><small>${x.t?new Date(x.t).toLocaleString():''}</small></div><button class=ib data-a=ld data-i=${i} title=Load>${ic('open')}</button>${dk==='ssh'?`<button class=ib data-a=st data-i=${i} title="Add to favorites">${ic('star')}</button>`:''}<button class=ib data-a=rm data-i=${i} title=Delete>${ic('x')}</button></div>`).join('') || '<div class="bd">Nothing here yet.</div>';
+        $('dl2').querySelectorAll('canvas').forEach(c => {
+          const x = a[c.dataset.i],
+            m = x.u.match(/[?&]beard=([^&#]*)/),
+            mc = x.u.match(/[?&]colors=([^&#]*)/);
+          try {
+            draw(c, SS.decode(m ? m[1] : '').states, mc ? mc[1] : '')
+          } catch (e) {}
+        })
+      }
+
+      function del(ix) {
+        const raw = ls.g(dk);
+        ls.s(dk, L(dk).filter((x, i) => !ix.includes(i)));
+        dsel.clear();
+        $('sa').checked = false;
+        lst();
+        toast('Deleted ' + ix.length + (ix.length > 1 ? ' items' : ' item'), () => {
+          ls.s(dk, raw);
+          lst()
+        })
+      }
+      const closeAll = () => ['dr', 'dlg', 'scrim'].forEach(i => $(i).classList.remove('on'));
+      $('hs').onclick = () => {
+        lst();
+        $('dr').classList.add('on');
+        $('scrim').classList.add('on')
+      };
+      $('drx').onclick = closeAll;
+      $('scrim').onclick = closeAll;
+      addEventListener('keydown', e => e.key === 'Escape' && closeAll());
+      $('dt').onclick = e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        dk = b.dataset.k;
+        dsel.clear();
+        $('sa').checked = false;
+        $('dt').querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
+        lst()
+      };
+      $('dq').oninput = lst;
+      $('dl2').onclick = e => {
+        const c = e.target.closest('input.cb');
+        if (c) {
+          c.checked ? dsel.add(+c.dataset.i) : dsel.delete(+c.dataset.i);
+          return
+        }
+        const b = e.target.closest('button');
+        if (!b) return;
+        const i = +b.dataset.i,
+          a = L(dk);
+        if (b.dataset.a === 'ld') {
+          imp(a[i].u);
+          closeAll()
+        } else if (b.dataset.a === 'st') {
+          addList('ssf', a[i].u, a[i].n);
+          toast('Saved to favorites')
+        } else if (b.dataset.a === 'rm') del([i])
+      };
+      $('dl2').onchange = e => {
+        if (e.target.dataset.n != null) {
+          const a = L(dk);
+          a[+e.target.dataset.n].n = e.target.value;
+          ls.s(dk, a)
+        }
+      };
+      $('sa').onchange = () => {
+        dsel.clear();
+        if ($('sa').checked) L(dk).forEach((x, i) => dsel.add(i));
+        lst()
+      };
+      $('dsel').onclick = () => dsel.size ? del([...dsel]) : toast('Nothing selected');
+      $('dall').onclick = () => {
+        const n = L(dk).length;
+        n ? del(L(dk).map((x, i) => i)) : toast('The list is empty')
+      };
+      $('dx').onclick = () => dlf(JSON.stringify({
+        favorites: L('ssf'),
+        history: L('ssh')
+      }, null, 1), 'santa-selfie-saved.json', 'application/json');
+      $('di').onclick = () => $('dfi').click();
+      $('dfi').onchange = async () => {
+        try {
+          const d = JSON.parse(await $('dfi').files[0].text());
+          [
+            ['ssf', 'favorites'],
+            ['ssh', 'history']
+          ].forEach(([k, n]) => {
+            if (!Array.isArray(d[n])) return;
+            const cur = L(k),
+              ex = new Set(cur.map(x => x.u));
+            norm(d[n]).filter(x => !ex.has(x.u)).forEach(x => cur.push({
+              u: x.u,
+              n: String(x.n || ''),
+              t: +x.t || 0
+            }));
+            ls.s(k, cur)
+          });
+          lst();
+          toast('Imported')
+        } catch (e) {
+          toast('Invalid file')
+        }
+        $('dfi').value = ''
+      };
+      const US = `// ==UserScript==
+// @name         Santa Selfie Editor bridge
+// @match        https://santatracker.google.com/*
+// @grant        none
+// @run-at       document-idle
+// ==/UserScript==
+(function () {
+  if (window.parent === window) return;
+  try { void window.parent.location.href; return; } catch (e) {}
+  var last = null;
+  function send() {
+    var q = new URLSearchParams(location.search);
+    var b = q.get('beard') || '', c = q.get('colors') || '';
+    if (b + '|' + c === last) return;
+    last = b + '|' + c;
+    parent.postMessage({ type: 'santa-selfie-sync', beard: b, colors: c }, '*');
+  }
+  setInterval(send, 300); send();
+})();`;
+      $('sbtn').onclick = () => {
+        $('us').textContent = US;
+        $('dlg').classList.add('on');
+        $('scrim').classList.add('on')
+      };
+      $('dgx').onclick = closeAll;
+      $('dgc').onclick = () => copy(US);
+      $('sy').onchange = () => $('sync').textContent = $('sy').checked ? 'Sync: waiting for script' : 'Sync: off';
+      $('fr').onload = () => {
+        if ($('sy').checked && !/Connected/.test($('sync').textContent)) $('sync').textContent = 'Sync: waiting for script'
+      };
+      addEventListener('message', e => {
+        const d = e.data;
+        if (!d || d.type !== 'santa-selfie-sync' || e.source !== $('fr').contentWindow) return;
+        $('sync').textContent = 'Sync: Connected ' + new Date().toLocaleTimeString();
+        if (!$('sy').checked) return;
+        const b = String(d.beard || ''),
+          c = String(d.colors || '');
+        if (/[^0-9A-Za-z]/.test(b) || (c && !okCol(c))) return;
+        const nb = b || SS.encode(SS.originalStates());
+        let cur = '';
+        try {
+          cur = SS.encodeRuns(runs)
+        } catch (x) {}
+        if (nb === cur && c === colors) return;
+        $('fr').dataset.u = link(nb, c);
+        snap();
+        colors = c;
+        $('cols').value = c;
+        runs = SS.parse(nb).runs;
+        unk = [];
+        buildTools();
+        out()
+      });
+      // layout
+      const D = document.querySelector('.dash'),
+        LK = 'ssl',
+        sv = () => {
+          try {
+            localStorage.setItem(LK, JSON.stringify(['c1', 'c2', 'r1'].map(k => D.style.getPropertyValue('--' + k))))
+          } catch (e) {}
+        };
+      try {
+        (JSON.parse(localStorage.getItem(LK) || '[]')).forEach((v, i) => v && D.style.setProperty('--' + ['c1', 'c2', 'r1'][i], v))
+      } catch (e) {}
+
+      function gut(id, key, ax, get, min, max) {
+        const g = $(id);
+        g.onpointerdown = e => {
+          e.preventDefault();
+          g.setPointerCapture(e.pointerId);
+          g.classList.add('on');
+          const s = ax === 'x' ? e.clientX : e.clientY,
+            v0 = get();
+          g.onpointermove = m => {
+            D.style.setProperty('--' + key, Math.round(Math.min(max(), Math.max(min, v0 + (ax === 'x' ? m.clientX : m.clientY) - s))) + 'px')
+          };
+          g.onpointerup = () => {
+            g.classList.remove('on');
+            g.onpointermove = g.onpointerup = null;
+            sv()
+          }
+        }
+      }
+      const Q = s => document.querySelector(s);
+      gut('g1', 'c1', 'x', () => Q('.tools').offsetWidth, 200, () => D.clientWidth - 560);
+      gut('g2', 'c2', 'x', () => Q('.prev').offsetWidth, 260, () => D.clientWidth - Q('.tools').offsetWidth - 16 - 220);
+      gut('g3', 'r1', 'y', () => Q('.live').offsetHeight, 120, () => D.clientHeight - 200);
+      $('rl2').onclick = () => {
+        ['c1', 'c2', 'r1'].forEach(k => D.style.removeProperty('--' + k));
+        sv()
+      };
+
+      function setMode(m) {
+        document.body.classList.toggle('adv', m === 'adv');
+        document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.md === m));
+        try {
+          localStorage.setItem('ssm', m)
+        } catch (e) {}
+        table();
+        fit()
+      }
+      $('seg').onclick = e => {
+        const b = e.target.closest('button');
+        if (b) setMode(b.dataset.md)
+      };
+      $('rt').onclick = () => {
+        const R = [],
+          t = (n, f) => {
+            try {
+              f();
+              R.push([1, n])
+            } catch (e) {
+              R.push([0, n + ': ' + e.message])
+            }
+          },
+          eq = (a, b) => {
+            if (a !== b) throw new Error(a + ' != ' + b)
+          };
+        for (const [k, v] of Object.entries(PRE)) {
+          if (typeof v === 'function') {
+            t(k + ': generated preset is valid', () => {
+              const s = v();
+              eq(s.length, 645);
+              eq(s.every(z => Number.isInteger(z) && z >= 0 && z < SS.MAXS), true);
+              const e = SS.encode(s);
+              eq(SS.encode(SS.decode(e).states), e);
+              eq(SS.decode(e).warnings.length, 0)
+            });
+            continue
+          }
+          if (!v) continue;
+          t(k + ': 645 points, no warnings', () => {
+            const d = SS.decode(v);
+            eq(d.total, 645);
+            eq(d.warnings.length, 0)
+          });
+          t(k + ': encode(decode(s)) === s', () => eq(SS.encode(SS.decode(v).states), v));
+          t(k + ': URL round trip', () => eq(new URL('https://x/?beard=' + v).searchParams.get('beard'), v))
+        }
+        t('645A is empty', () => eq(SS.decode('645A').states.every(s => !s), true));
+        t('2A3A equals 5A', () => eq(SS.encode(SS.decode('2A3A640A').states), '645A'));
+        t('unknown segment kept', () => eq(SS.decode('600A!!45B').unknown.length, 1));
+        t('state 1378 rejected', () => {
+          let f = 0;
+          try {
+            SS.s2l(1378)
+          } catch (e) {
+            f = 1
+          }
+          eq(f, 1)
+        });
+        t('original shape prefix', () => eq(SS.encode(SS.originalStates()).startsWith('345B1A21B2A21B2A21B2A21B3A19B'), true));
+        t('full beard round trip', () => {
+          eq(SS.encode(Array(645).fill(1)), '645B');
+          eq(SS.decode('645B').states.every(s => s === 1), true)
+        });
+        t('original shape round trip', () => {
+          const o = SS.encode(SS.originalStates());
+          eq(SS.encode(SS.decode(o).states), o);
+          eq(SS.decode(o).warnings.length, 0)
+        });
+        t('huge run does not hang', () => eq(SS.decode('99999999999A').states.length, 645));
+        t('no runs encodes to empty string', () => eq(SS.encodeRuns([]), ''));
+        t('split/join', () => {
+          for (let c = 0; c < 4; c++)
+            for (let s = 0; s < 9 + c; s++)
+              for (let d = 0; d < 15; d++)
+                for (let p = 0; p < 4; p++) {
+                  const st = SS.join({
+                    spray: s,
+                    decor: d,
+                    pattern: p
+                  }, c);
+                  eq(JSON.stringify(SS.split(st, c)), JSON.stringify({
+                    spray: s,
+                    decor: d,
+                    pattern: p
+                  }));
+                  eq(SS.l2s(SS.s2l(st)), st)
+                }
+        });
+        $('tr').innerHTML = R.map(x => '<div class="msg ' + (x[0] ? 'ok' : 'e') + '">' + (x[0] ? 'PASS' : 'FAIL') + '  ' + x[1] + '</div>').join('') + '<b>' + R.filter(x => x[0]).length + ' of ' + R.length + ' passed</b>'
+      };
+      runs = fromStates(SS.originalStates());
+      orig = runs.map(r => ({
+        ...r
+      }));
+      $('base').value = DEF;
+      buildTools();
+      fit();
+      setMode((() => {
+        try {
+          return localStorage.getItem('ssm')
+        } catch (e) {
+          return null
+        }
+      })() || 'adv');
+      const q = new URLSearchParams(location.search);
+      if (q.get('beard')) imp(location.href);
+      else out();
+    </script>
+  </body>
+
+</html>
